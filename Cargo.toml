@@ -1,0 +1,10 @@
+[package]
+name = "iot-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+mqtt5 = {version = "0.49.0", features = ["tokio"]}
+rmp-serde = "1.3.1"
+serde = "1.0.229"
+tokio = "1.54.1"

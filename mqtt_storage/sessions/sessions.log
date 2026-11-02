@@ -1,0 +1,2 @@
+bc6574f5 {"op":"put","id":"esp32-sensors","session":{"client_id":"esp32-sensors","persistent":true,"expiry_interval":0,"subscriptions":{},"will_message":null,"will_delay_interval":null,"receive_maximum":1,"change_only_state":{"last_payload_hashes":{}},"user_id":null,"connection_token":1880760329996075009,"disconnected_at":null}}
+fbdd9e91 {"op":"remove","id":"esp32-sensors"}

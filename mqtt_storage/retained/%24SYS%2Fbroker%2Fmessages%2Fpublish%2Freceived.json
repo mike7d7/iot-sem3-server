@@ -1,0 +1,17 @@
+{
+  "topic": "$SYS/broker/messages/publish/received",
+  "payload": [
+    49,
+    53,
+    57
+  ],
+  "qos": "AtMostOnce",
+  "retain": true,
+  "stored_at_secs": 1793633022,
+  "message_expiry_interval": null,
+  "user_properties": [],
+  "content_type": null,
+  "response_topic": null,
+  "correlation_data": null,
+  "payload_format_indicator": null
+}
