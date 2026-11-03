@@ -8,6 +8,7 @@ struct PrintValues;
 
 #[derive(Debug, Deserialize)]
 struct SensorReading {
+    timestamp: u32,
     distance_cm: f32,
     pressure: u16,
 }
@@ -22,8 +23,8 @@ impl BrokerEventHandler for PrintValues {
             let topic = event.topic.clone();
             let payload: SensorReading = rmp_serde::from_slice(&event.payload).unwrap();
             println!(
-                "client={} topic={} distance={}cm pressure={}",
-                client, topic, payload.distance_cm, payload.pressure
+                "client={} topic={} timestamp={} distance={}cm pressure={}",
+                client, topic, payload.timestamp, payload.distance_cm, payload.pressure
             );
 
             // Continue normal MQTT routing to subscribers.
