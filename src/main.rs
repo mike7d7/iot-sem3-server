@@ -75,7 +75,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     // TODO: have a better way to add clients
-    // let client1 = Client::new("client-1".to_string(), 0.42, 1.08);
+    // let client1 = Client::new("client-1".to_string(), 0.42, 1.08, 7.5);
     // match insert_into_clients(&db_conn, client1) {
     //     Ok(_) => (),
     //     Err(err) => eprintln!("Error inserting client: {}", err),

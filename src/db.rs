@@ -7,6 +7,7 @@ pub struct Client {
     id: String,
     radius: f32,
     max_height: f32,
+    tank_height: f32,
 }
 
 #[derive(Debug)]
@@ -18,11 +19,12 @@ pub struct DataEntry {
 }
 
 impl Client {
-    pub fn new(id: String, radius: f32, max_height: f32) -> Client {
+    pub fn new(id: String, radius: f32, max_height: f32, tank_height: f32) -> Client {
         Client {
             id,
             radius,
             max_height,
+            tank_height,
         }
     }
 }
@@ -47,7 +49,8 @@ pub fn create_tables(conn: &Connection) -> Result<(), Error> {
         "CREATE TABLE IF NOT EXISTS client(
             id TEXT PRIMARY KEY,
             radius REAL,
-            max_height REAL
+            max_height REAL,
+            tank_height REAL
         )",
         (),
     ) {
@@ -77,8 +80,8 @@ pub fn create_tables(conn: &Connection) -> Result<(), Error> {
 
 pub fn insert_into_clients(conn: &Connection, data: Client) -> Result<(), Error> {
     match conn.execute(
-        "INSERT INTO client (id, radius, max_height) values (?1, ?2, ?3)",
-        (&data.id, &data.radius, &data.max_height),
+        "INSERT INTO client (id, radius, max_height, tank_height) values (?1, ?2, ?3, ?4)",
+        (&data.id, &data.radius, &data.max_height, &data.tank_height),
     ) {
         Ok(_) => (),
         Err(err) => return Err(err.into()),
