@@ -44,6 +44,12 @@
             rustc
             rust-analyzer
             rustfmt
+
+            python314
+            python314Packages.streamlit
+            python314Packages.pandas
+            python314Packages.pandas-stubs
+            python314Packages.plotly
           ];
           shellHook = ''
             export SHELL=/run/current-system/sw/bin/bash
