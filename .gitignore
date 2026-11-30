@@ -1,3 +1,5 @@
 /target
 /mqtt_storage
 /iot.db
+/dashboard/__pycache__
+/dashboard/iot.db
