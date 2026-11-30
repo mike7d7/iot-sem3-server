@@ -57,7 +57,7 @@ impl BrokerEventHandler for PrintValues {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let db_path = "iot.db";
+    let db_path = "dashboard/iot.db";
 
     // TODO: change unwrap() for something to handle the error case
     let db_conn = Connection::open(db_path).unwrap();
