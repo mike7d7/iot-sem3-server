@@ -50,6 +50,7 @@
             python314Packages.pandas
             python314Packages.pandas-stubs
             python314Packages.plotly
+            python314Packages.openai
           ];
           shellHook = ''
             export SHELL=/run/current-system/sw/bin/bash
