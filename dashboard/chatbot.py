@@ -4,8 +4,13 @@ import pandas as pd
 import streamlit as st
 from openai import OpenAI
 
-BASE_URL = "http://localhost:8080/v1"
-MODELO_POR_DEFECTO = "local-model"
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+API_KEY = "HIDDEN_API_KEY"
+MODELO_POR_DEFECTO = "gemini-3.5-flash-lite"
+# BASE_URL = "http://localhost:8080/v1"
+# API_KEY = "dummy-key"
+# MODELO_POR_DEFECTO = "Inkling-2-Mini-UD-IQ1_S.gguf"
+
 MAX_MENSAJES_HISTORIAL = 10
 VENTANA_RESUMEN_H = 24  # horas que se resumen para el modelo
 INTERVALO_RESUMEN = "30min"  # agregación del historial que se manda al modelo
@@ -24,16 +29,12 @@ SUGERENCIAS = [
 # ---------------------------------------------------------------------------
 @st.cache_resource
 def get_client():
-    return OpenAI(base_url=BASE_URL, api_key="dummy", timeout=60)
+    return OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=60)
 
 
 @st.cache_data(ttl=300)
 def detectar_modelo():
-    """Toma el primer modelo que expone el servidor local."""
-    try:
-        return get_client().models.list().data[0].id
-    except Exception:
-        return MODELO_POR_DEFECTO
+    return MODELO_POR_DEFECTO  # por ahora hardcodeado
 
 
 # ---------------------------------------------------------------------------
