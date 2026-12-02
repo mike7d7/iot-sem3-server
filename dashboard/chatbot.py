@@ -202,12 +202,16 @@ def render_chatbot(df_filtered, cliente, umbral_flujo):
             st.markdown(msg["content"])
 
     # Preguntas sugeridas (solo con el chat vacío)
+    # Se dibujan dentro de un contenedor para poder quitarlas en cuanto se envía
+    # el primer mensaje (si no, siguen en pantalla mientras responde el modelo)
+    slot_sugerencias = st.empty()
     sugerencia = None
     if not msgs:
-        cols = st.columns(len(SUGERENCIAS))
-        for i, (col, texto) in enumerate(zip(cols, SUGERENCIAS)):
-            if col.button(texto, key=f"sug_{i}", use_container_width=True):
-                sugerencia = texto
+        with slot_sugerencias.container():
+            cols = st.columns(len(SUGERENCIAS))
+            for i, (col, texto) in enumerate(zip(cols, SUGERENCIAS)):
+                if col.button(texto, key=f"sug_{i}", use_container_width=True):
+                    sugerencia = texto
 
     prompt = (
         st.chat_input("Pregunta sobre el nivel o la presión del tinaco...")
@@ -215,6 +219,8 @@ def render_chatbot(df_filtered, cliente, umbral_flujo):
     )
     if not prompt:
         return
+
+    slot_sugerencias.empty()
 
     msgs.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
