@@ -4,7 +4,12 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+
 from chatbot import render_chatbot
+import plotly.graph_objects as go
+
+ZONA_HORARIA = "America/Mexico_City"  # los timestamps de la base vienen en UTC
+DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
 st.set_page_config(page_title="Dashboard IoT - Tinaco", layout="wide")
 
@@ -125,6 +130,79 @@ def svg_tinaco(nivel_pct):
 """
     # sin líneas vacías ni sangría para que markdown no lo convierta en bloque de código
     return "".join(linea.strip() + " " for linea in svg.splitlines() if linea.strip())
+
+
+def horas_suministro(df_cliente):
+    hora_local = (
+        df_cliente["datetime"].dt.tz_localize("UTC").dt.tz_convert(ZONA_HORARIA)
+    )
+    return pd.DataFrame(
+        {
+            "dia": hora_local.dt.dayofweek.values,
+            "hora": hora_local.dt.hour.values,
+            "con_agua": (df_cliente["pressure_psi"] >= UMBRAL_FLUJO).values,
+        }
+    )
+
+
+def figura_mapa_calor(tabla):
+    agrupado = tabla.groupby(["dia", "hora"])["con_agua"].agg(["mean", "size"])
+    pct = agrupado["mean"].unstack().reindex(index=range(7), columns=range(24)) * 100
+    lecturas = (
+        agrupado["size"]
+        .unstack()
+        .reindex(index=range(7), columns=range(24))
+        .fillna(0)
+        .astype(int)
+    )
+    horas_x = [f"{h:02d}:00" for h in range(24)]
+    fig = go.Figure()
+
+    # capa gris: celdas sin lecturas (distinto de "0 % con agua")
+    fig.add_trace(
+        go.Heatmap(
+            z=(lecturas.values == 0).astype(float),
+            x=horas_x,
+            y=DIAS,
+            colorscale=[[0, "rgba(0,0,0,0)"], [1, "#9ca3af"]],
+            zmin=0,
+            zmax=1,
+            xgap=2,
+            ygap=2,
+            showscale=False,
+            hoverinfo="skip",
+        )
+    )
+    fig.add_trace(
+        go.Heatmap(
+            z=pct.values,
+            x=horas_x,
+            y=DIAS,
+            customdata=lecturas.values,
+            colorscale="Blues",
+            zmin=0,
+            zmax=100,
+            xgap=2,
+            ygap=2,
+            colorbar=dict(title="% con agua", ticksuffix="%"),
+            hovertemplate="%{y} %{x}<br>Con agua: %{z:.0f}%<br>Lecturas: %{customdata}<extra></extra>",
+        )
+    )
+    fig.update_yaxes(autorange="reversed", showgrid=False)  # lunes arriba
+    fig.update_xaxes(title="Hora del día", tickangle=0, dtick=2, showgrid=False)
+    fig.update_layout(
+        height=320, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)"
+    )
+    return fig
+
+
+def resumen_mejores_horas(tabla, cuantas=3):
+    por_hora = tabla.groupby("hora")["con_agua"].mean() * 100
+    por_hora = por_hora[por_hora > 0].sort_values(ascending=False).head(cuantas)
+    if por_hora.empty:
+        return "Todavía no se ha detectado suministro en el historial."
+    horas = ", ".join(f"**{h:02d}:00** ({v:.0f} %)" for h, v in por_hora.items())
+    return f"Horas en que más seguido llega el agua: {horas}"
 
 
 # ---------------------------------------------------------------------------
@@ -250,6 +328,18 @@ def pagina_monitoreo():
                     ]
                 ],
                 use_container_width=True,
+            )
+        st.markdown("---")
+        st.markdown("#### ¿A qué horas llega el agua?")
+        if df_filtered.empty:
+            st.info("Sin datos suficientes para el mapa de calor.")
+        else:
+            tabla_horas = horas_suministro(df_filtered)
+            st.markdown(resumen_mejores_horas(tabla_horas))
+            st.plotly_chart(figura_mapa_calor(tabla_horas), use_container_width=True)
+            st.caption(
+                "Porcentaje de lecturas con presión arriba del umbral de flujo, "
+                "por día y hora (hora del centro de México). Celdas grises: sin lecturas."
             )
 
     panel_en_vivo(st.session_state.cliente)
