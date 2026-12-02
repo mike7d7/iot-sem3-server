@@ -283,7 +283,7 @@ if error_inicial:
     st.error(f"Error al conectar con la base de datos: {error_inicial}")
     st.stop()
 
-st.sidebar.header("⚙️ Opciones")
+st.sidebar.header("⚙️ Debug")
 st.sidebar.selectbox(
     "Selecciona el Tinaco (Client ID)",
     df_inicial["client_id"].unique(),
