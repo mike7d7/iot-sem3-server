@@ -564,7 +564,7 @@ def pagina_monitoreo():
                         )
 
                     st.plotly_chart(
-                        estilo_figura(fig_level), use_container_width=True, theme=None
+                        estilo_figura(fig_level), width="stretch", theme=None
                     )
 
         with col_chart2:
@@ -586,7 +586,7 @@ def pagina_monitoreo():
                     annotation_font_color=OK,
                 )
                 st.plotly_chart(
-                    estilo_figura(fig_pressure), use_container_width=True, theme=None
+                    estilo_figura(fig_pressure), width="stretch", theme=None
                 )
 
         # mapa de calor de horas con suministro
@@ -598,7 +598,7 @@ def pagina_monitoreo():
                 tabla_horas = horas_suministro(df_filtered)
                 st.markdown(resumen_mejores_horas(tabla_horas))
                 st.plotly_chart(
-                    figura_mapa_calor(tabla_horas), use_container_width=True, theme=None
+                    figura_mapa_calor(tabla_horas), width="stretch", theme=None
                 )
                 st.caption(
                     "Porcentaje de lecturas con presión arriba del umbral de flujo, "
@@ -620,7 +620,7 @@ def pagina_monitoreo():
                         "pressure_psi",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 column_config={
                     "datetime": st.column_config.DatetimeColumn(

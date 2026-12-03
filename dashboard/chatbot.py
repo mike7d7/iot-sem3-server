@@ -193,7 +193,7 @@ def render_chatbot(df_filtered, cliente, umbral_flujo):
 
     col_info, col_btn = st.columns([4, 1])
     col_info.caption(f"Modelo: `{detectar_modelo()}` · Tinaco: `{cliente}`")
-    if col_btn.button("🗑️ Limpiar chat", use_container_width=True):
+    if col_btn.button("🗑️ Limpiar chat", width="stretch"):
         msgs.clear()
         st.rerun()
 
@@ -210,7 +210,7 @@ def render_chatbot(df_filtered, cliente, umbral_flujo):
         with slot_sugerencias.container():
             cols = st.columns(len(SUGERENCIAS))
             for i, (col, texto) in enumerate(zip(cols, SUGERENCIAS)):
-                if col.button(texto, key=f"sug_{i}", use_container_width=True):
+                if col.button(texto, key=f"sug_{i}", width="stretch"):
                     sugerencia = texto
 
     prompt = (
