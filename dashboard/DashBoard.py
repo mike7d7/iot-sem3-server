@@ -257,7 +257,12 @@ def load_data(db_path):
     df = pd.read_sql_query(query, conn)
     conn.close()
 
-    df["datetime"] = pd.to_datetime(df["timestamp"], unit="s")
+    # convierte datetimes de utc a ZONA_HORARIA
+    df["datetime"] = (
+        pd.to_datetime(df["timestamp"], unit="s", utc=True)
+        .dt.tz_convert(ZONA_HORARIA)
+        .dt.tz_localize(None)
+    )
 
     # Cálculos de nivel
     df["water_level"] = df["max_height"] - (df["distance"] / 100)
@@ -288,9 +293,8 @@ def datos_cliente(df, cliente):
 
 # mapa de calor: % de lecturas con suministro por día de la semana y hora (hora local)
 def horas_suministro(df_cliente):
-    hora_local = (
-        df_cliente["datetime"].dt.tz_localize("UTC").dt.tz_convert(ZONA_HORARIA)
-    )
+    hora_local = df_cliente["datetime"]
+
     return pd.DataFrame(
         {
             "dia": hora_local.dt.dayofweek.values,
@@ -515,7 +519,8 @@ def pagina_monitoreo():
                 tarjeta_kpi(
                     "Última lectura",
                     ultimo_dato["datetime"].strftime("%H:%M:%S"),
-                    nota=ultimo_dato["datetime"].strftime("%d/%m/%Y") + " (UTC)",
+                    nota=ultimo_dato["datetime"].strftime("%d/%m/%Y")
+                    + " (hora de México)",
                     texto=True,
                 ),
                 unsafe_allow_html=True,
@@ -624,7 +629,7 @@ def pagina_monitoreo():
                 hide_index=True,
                 column_config={
                     "datetime": st.column_config.DatetimeColumn(
-                        "Fecha (UTC)", format="DD/MM/YYYY HH:mm:ss"
+                        "Fecha (hora de México)", format="DD/MM/YYYY HH:mm:ss"
                     ),
                     "distance": st.column_config.NumberColumn(
                         "Distancia (cm)", format="%.1f"
